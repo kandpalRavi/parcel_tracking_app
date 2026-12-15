@@ -1,7 +1,5 @@
 package com.spider.pro_parcel_tracking.controller;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -10,10 +8,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.spider.pro_parcel_tracking.dto.request.CustomerRequestDTO;
+import com.spider.pro_parcel_tracking.dto.request.AgentActivationRequestDTO;
 import com.spider.pro_parcel_tracking.dto.request.LoginRequestDTO;
+import com.spider.pro_parcel_tracking.dto.response.AccountResponseDTO;
 import com.spider.pro_parcel_tracking.dto.response.AuthResponseDTO;
-import com.spider.pro_parcel_tracking.dto.response.CustomerResponseDTO;
-import com.spider.pro_parcel_tracking.service.CustomerService;
+import com.spider.pro_parcel_tracking.service.AccountService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -23,27 +22,27 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AuthController {
 	
-	private static final Logger LOGGER = LoggerFactory.getLogger(AuthController.class);
-
-	private final CustomerService customerService;
+	private final AccountService accountService;
 
 	// Register Customer
 	@PostMapping("/customerRegister")
-	public ResponseEntity<CustomerResponseDTO> saveCustomer(@Valid @RequestBody CustomerRequestDTO requestDTO) {
+	public ResponseEntity<AccountResponseDTO> saveCustomer(@Valid @RequestBody CustomerRequestDTO requestDTO) {
 
-		CustomerResponseDTO response = customerService.saveCustomer(requestDTO);
+		AccountResponseDTO response = accountService.registerCustomer(requestDTO);
 
 		return new ResponseEntity<>(response, HttpStatus.CREATED);
 	}
 
-	// Register Customer
-	@PostMapping("/customerLogin")
-	public ResponseEntity<AuthResponseDTO> loginCustomer(@RequestBody LoginRequestDTO requestDTO) {
-
-		LOGGER.info("logincustomer controller started");
-		
-		AuthResponseDTO response = customerService.loginCustomer(requestDTO);
+	@PostMapping({"/login", "/customerLogin"})
+	public ResponseEntity<AuthResponseDTO> login(@Valid @RequestBody LoginRequestDTO requestDTO) {
+		AuthResponseDTO response = accountService.login(requestDTO);
 
 		return new ResponseEntity<>(response, HttpStatus.OK);
+	}
+
+	@PostMapping("/agentActivation")
+	public ResponseEntity<AccountResponseDTO> activateAgent(
+			@Valid @RequestBody AgentActivationRequestDTO requestDTO) {
+		return ResponseEntity.ok(accountService.activateAgent(requestDTO));
 	}
 }

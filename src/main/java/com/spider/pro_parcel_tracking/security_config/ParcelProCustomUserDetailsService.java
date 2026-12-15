@@ -5,8 +5,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 
-import com.spider.pro_parcel_tracking.entity.Customer;
-import com.spider.pro_parcel_tracking.repository.CustomerRepository;
+import com.spider.pro_parcel_tracking.entity.UserAccount;
+import com.spider.pro_parcel_tracking.repository.UserAccountRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -14,25 +14,23 @@ import lombok.RequiredArgsConstructor;
 @Component
 public class ParcelProCustomUserDetailsService implements UserDetailsService {
 
-	private final CustomerRepository customerRepository;
+	private final UserAccountRepository userAccountRepository;
 
 	@Override
 	public UserDetails loadUserByUsername(String username)
 	        throws UsernameNotFoundException {
 
-	    Customer customer = customerRepository.findByEmail(username)
+	    UserAccount account = userAccountRepository.findByEmailIgnoreCase(username)
 	            .orElseThrow(() ->
 	                    new UsernameNotFoundException(
-	                            "Customer not found: " + username
+	                            "Account not found: " + username
 	                    ));
 
-	    UserDetails userDetails =
-	            org.springframework.security.core.userdetails.User
-	                    .withUsername(customer.getEmail())
-	                    .password(customer.getPassword())
-	                    .authorities("ROLE_" + customer.getRole().getName())
-	                    .build();
-
-	    return userDetails;
+	    return org.springframework.security.core.userdetails.User
+	            .withUsername(account.getEmail())
+	            .password(account.getPassword())
+	            .authorities(account.getRole().getName())
+	            .disabled(!account.isEnabled())
+	            .build();
 	}
 }

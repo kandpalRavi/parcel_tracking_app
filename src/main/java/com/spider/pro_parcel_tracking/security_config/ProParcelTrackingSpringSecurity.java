@@ -40,17 +40,24 @@ public class ProParcelTrackingSpringSecurity {
 				// Configure API authorization
 				.authorizeHttpRequests(auth -> auth
 
-						// Allow customer registration
-						.requestMatchers(HttpMethod.POST, "/auth/api/**").permitAll()
+						.requestMatchers(HttpMethod.POST,
+								"/auth/api/customerRegister",
+								"/auth/api/login",
+								"/auth/api/customerLogin",
+								"/auth/api/agentActivation").permitAll()
 
 						// Allow Swagger
 						.requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
 
-						// All other APIs require authentication
+						.requestMatchers("/admin/api/**").hasRole("ADMIN")
+						.requestMatchers("/agent/api/**").hasRole("AGENT")
+						.requestMatchers("/customer/api/**").hasRole("CUSTOMER")
+
 						.anyRequest().authenticated())
 
 				// Configure JWT authentication
-				.oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
+				.oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt ->
+						jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))
 
 				// Stateless session management
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
