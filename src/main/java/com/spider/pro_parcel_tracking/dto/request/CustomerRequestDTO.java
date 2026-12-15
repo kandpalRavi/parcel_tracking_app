@@ -26,5 +26,4 @@ public class CustomerRequestDTO {
 	@Pattern(regexp = "^[6-9][0-9]{9}$", message = "Please enter a valid 10-digit Indian mobile number")
 	private String phone;
 	
-	private String role;
 }
